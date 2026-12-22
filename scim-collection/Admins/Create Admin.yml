@@ -1,0 +1,129 @@
+info:
+  name: Create Admin
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/scim/v2/Users"
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+        "userName": "jane.admin@example.com",
+        "name": {
+          "givenName": "Jane",
+          "familyName": "Admin"
+        },
+        "emails": [
+          {
+            "value": "jane.admin@example.com",
+            "primary": true
+          }
+        ],
+        "active": true,
+        "roles": [{ "value": "{{adminRole}}" }]
+      }
+  auth:
+    type: bearer
+    token: "{{scimApiKey}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          const data = res.getBody();
+          if (data.id) {
+            bru.setVar("userId", data.id);
+          }
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 201 Created
+    description: An admin-only account was created. roles is not echoed back.
+    request:
+      url: "{{baseUrl}}/scim/v2/Users"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+            "userName": "jane.admin@example.com",
+            "name": {
+              "givenName": "Jane",
+              "familyName": "Admin"
+            },
+            "emails": [
+              {
+                "value": "jane.admin@example.com",
+                "primary": true
+              }
+            ],
+            "active": true,
+            "roles": [{ "value": "bruno-license-admin" }]
+          }
+    response:
+      status: 201
+      statusText: Created
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+            "id": "67892c2731f15e7567e83d3b",
+            "userName": "jane.admin@example.com",
+            "name": {
+              "formatted": "Jane Admin",
+              "givenName": "Jane",
+              "familyName": "Admin"
+            },
+            "displayName": "Jane Admin",
+            "active": true,
+            "emails": [
+              {
+                "value": "jane.admin@example.com",
+                "type": "work",
+                "primary": true
+              }
+            ],
+            "meta": {
+              "resourceType": "User",
+              "created": "2026-01-15T10:30:00.000Z",
+              "lastModified": "2026-01-15T10:30:00.000Z",
+              "lastSeenAt": null,
+              "location": "https://license.usebruno.com/scim/v2/Users/67892c2731f15e7567e83d3b",
+              "version": "W/\"Njc4OTJjMjczMWYx\""
+            }
+          }
+
+docs: |-
+  Create a License Manager administrator
+
+  Same endpoint as Create User, with the admin role included in roles.
+  The value must exactly match your Admin Role Mapping (Settings > SCIM
+  Provisioning in the license portal). Set it in the adminRole variable.
+
+  Result:
+  - The person gets portal access and appears under Settings > Admins.
+  - No license is issued and no seat is consumed.
+  - They do not appear in List Users.
+
+  If the role does not match the mapping, or the mapping is empty, this
+  request creates a regular licensed user instead.
+
+  roles is shown here in the standard SCIM form, an array of objects with a
+  value. A plain string or an array of strings is also accepted.
+
+  On success the new id is saved to the userId variable.
+
+  Requires SCIM API key authentication.

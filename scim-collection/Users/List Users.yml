@@ -29,15 +29,23 @@ settings:
   forwardAuthorizationHeader: true
 
 docs: |-
-  List all users via SCIM
+  List users via SCIM
 
-  Returns a paginated list of users. Supports filtering, sorting, and pagination.
+  Returns a paginated list of active licensed users. Supports filtering and pagination.
 
   Query Parameters:
   - startIndex: Starting index for pagination (default: 1)
-  - count: Number of results per page (default: 100)
+  - count: Number of results per page (default: 100, maximum: 200)
   - filter: SCIM filter expression (e.g., userName eq "user@example.com")
-  - sortBy: Attribute to sort by (e.g., userName)
   - sortOrder: ascending or descending
+
+  Filterable attributes include userName, emails.value, externalId, active and displayName.
+  Inactive users are only returned when the filter mentions active,
+  for example: active eq false
+
+  Administrators:
+  - Admin-only accounts (no license) are not included in this list. See them in
+    the license portal under Settings > Admins.
+  - The roles attribute is not included in responses.
 
   Requires SCIM API key authentication.

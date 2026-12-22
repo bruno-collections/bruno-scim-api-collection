@@ -8,7 +8,7 @@ http:
   url: "{{baseUrl}}/scim/v2/Users/:userId"
   params:
     - name: userId
-      value: 67892c2731f15e7567e83d3b
+      value: "{{userId}}"
       type: path
   auth:
     type: bearer
@@ -24,5 +24,12 @@ settings:
 docs: |-
   Get a specific user by ID
 
-  Returns the complete user resource including all attributes.
+  Returns the user resource: id, userName, name, displayName, active, emails,
+  externalId (if set) and meta.
+
+  The roles attribute is not included in responses. To see who is an
+  administrator, check Settings > Admins in the license portal.
+
+  Uses the userId variable, which Create User and Create Admin set for you.
+
   Requires SCIM API key authentication.

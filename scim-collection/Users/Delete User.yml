@@ -20,8 +20,11 @@ settings:
 docs: |-
   Delete a user
 
-  deletes the user by setting active to false.
-  The user record is retained but marked as inactive.
+  Deactivates the user by setting active to false. Returns 204 No Content.
+  The user record is retained but marked as inactive, and creating the same
+  user again reactivates that record.
+
+  If the user is an administrator, their portal access is removed as well.
 
   An email notification will be sent to the user about the deactivation.
 

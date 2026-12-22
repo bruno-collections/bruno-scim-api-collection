@@ -1,5 +1,7 @@
 variables:
   - name: baseUrl
     value: https://license.usebruno.com
+  - name: adminRole
+    value: bruno-license-admin
   - secret: true
     name: scimApiKey

@@ -1,0 +1,46 @@
+info:
+  name: Promote User to Admin
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/scim/v2/Users/{{userId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+        "Operations": [
+          {
+            "op": "replace",
+            "path": "roles",
+            "value": [{ "value": "{{adminRole}}" }]
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{scimApiKey}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Give an existing user administrator access
+
+  Sets roles on the user in userId to the admin role. The user gains portal
+  access and appears under Settings > Admins.
+
+  A user who already has a license keeps it and keeps their seat. This is how
+  to set up someone who needs both a Bruno license and admin access:
+  run Users > Create User first, then this request.
+
+  A PATCH only changes administrator access when it includes roles. Other
+  PATCH requests, such as a name change, leave it untouched.
+
+  Requires SCIM API key authentication.

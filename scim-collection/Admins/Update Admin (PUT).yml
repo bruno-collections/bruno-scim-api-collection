@@ -1,0 +1,50 @@
+info:
+  name: Update Admin (PUT)
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/scim/v2/Users/{{userId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+        "id": "{{userId}}",
+        "userName": "jane.admin@example.com",
+        "name": {
+          "givenName": "Jane",
+          "familyName": "Administrator"
+        },
+        "emails": [
+          {
+            "value": "jane.admin@example.com",
+            "primary": true
+          }
+        ],
+        "active": true,
+        "roles": [{ "value": "{{adminRole}}" }]
+      }
+  auth:
+    type: bearer
+    token: "{{scimApiKey}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Update an administrator via PUT, keeping admin access
+
+  A PUT replaces the whole user, including roles. Keep the admin role in the
+  body on every PUT for anyone who should stay an administrator.
+
+  If the role is left out while an Admin Role Mapping is configured, the
+  user's administrator access is removed. This also applies to administrators
+  who were added by hand in the license portal.
+
+  Requires SCIM API key authentication.
