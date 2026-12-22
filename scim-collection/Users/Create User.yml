@@ -1,0 +1,164 @@
+info:
+  name: Create User
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/scim/v2/Users"
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+        "userName": "john.doe@example.com",
+        "name": {
+          "givenName": "John",
+          "familyName": "Doe"
+        },
+        "emails": [
+          {
+            "value": "john.doe@example.com",
+            "primary": true
+          }
+        ],
+        "active": true
+      }
+  auth:
+    type: bearer
+    token: "{{scimApiKey}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          const data = res.getBody();
+          if (data.id) {
+            bru.setVar("userId", data.id);
+          }
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 201 Created
+    description: A licensed user was created. roles is never included in responses.
+    request:
+      url: "{{baseUrl}}/scim/v2/Users"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+            "userName": "john.doe@example.com",
+            "name": {
+              "givenName": "John",
+              "familyName": "Doe"
+            },
+            "emails": [
+              {
+                "value": "john.doe@example.com",
+                "primary": true
+              }
+            ],
+            "active": true
+          }
+    response:
+      status: 201
+      statusText: Created
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+            "id": "67892c2731f15e7567e83d3b",
+            "userName": "john.doe@example.com",
+            "name": {
+              "formatted": "John Doe",
+              "givenName": "John",
+              "familyName": "Doe"
+            },
+            "displayName": "John Doe",
+            "active": true,
+            "emails": [
+              {
+                "value": "john.doe@example.com",
+                "type": "work",
+                "primary": true
+              }
+            ],
+            "meta": {
+              "resourceType": "User",
+              "created": "2026-01-15T10:30:00.000Z",
+              "lastModified": "2026-01-15T10:30:00.000Z",
+              "lastSeenAt": null,
+              "location": "https://license.usebruno.com/scim/v2/Users/67892c2731f15e7567e83d3b",
+              "version": "W/\"Njc4OTJjMjczMWYx\""
+            }
+          }
+  - name: 409 Conflict
+    description: An active user with this email already exists.
+    request:
+      url: "{{baseUrl}}/scim/v2/Users"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+            "userName": "john.doe@example.com",
+            "name": {
+              "givenName": "John",
+              "familyName": "Doe"
+            },
+            "emails": [
+              {
+                "value": "john.doe@example.com",
+                "primary": true
+              }
+            ],
+            "active": true
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      body:
+        type: json
+        data: |-
+          {
+            "message": "User with email john.doe@example.com already exists",
+            "error": "Conflict",
+            "statusCode": 409
+          }
+
+docs: |-
+  Create a licensed user via SCIM
+
+  Creates a new user in the Bruno license system. A license is issued, a seat is
+  consumed, and the user receives an email with their license key.
+
+  Required fields:
+  - userName: The user's email address
+  - emails: Array with at least one email object. Send the same address as userName.
+
+  Optional fields:
+  - name: Given name and family name
+  - externalId: Your own identifier for the user
+  - active: User status (default: true)
+  - roles: Only needed for administrators. See the Admins folder.
+
+  Without roles, or with a role that does not match your Admin Role Mapping,
+  the user is created as a licensed user.
+
+  On success the new user's id is saved to the userId variable.
+
+  Returns 409 Conflict if an active user with this email already exists.
+
+  Requires SCIM API key authentication.

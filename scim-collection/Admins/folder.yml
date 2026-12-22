@@ -1,0 +1,36 @@
+info:
+  name: Admins
+  type: folder
+  seq: 3
+
+request: {}
+
+docs: |-
+  Provisioning License Manager administrators
+
+  Administrators are created through the same Users endpoints, using the roles
+  attribute. There is no separate admin endpoint.
+
+  Before you start:
+  1. In the license portal, go to Settings > SCIM Provisioning > Admin Role Mapping
+     and save the role value you want to treat as an administrator.
+  2. Set the adminRole environment variable to that same value. Matching is exact
+     and case-sensitive.
+
+  How Bruno decides:
+  - roles matches the mapping: portal administrator. No license, no seat.
+  - no match, or no roles sent: licensed user.
+
+  Suggested order to try these requests:
+  1. Create Admin: an admin-only account.
+  2. Users > Create User, then Promote User to Admin: a licensed user who is also an admin.
+  3. Update Admin (PUT): change details without losing admin access.
+  4. Remove Admin Role: back to a licensed user only.
+
+  Good to know:
+  - The roles attribute is read on create and update but is not returned in responses.
+  - Admin-only accounts do not appear in List Users. Check Settings > Admins in the portal.
+  - Send the admin role on the first create call for anyone who should be admin-only.
+    A user created first and promoted later keeps the license already issued.
+  - An account created as admin-only cannot be given a license through SCIM.
+    For someone who needs both, create them as a user first, then promote them.

@@ -1,0 +1,31 @@
+info:
+  name: Delete User
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/scim/v2/Users/{{userId}}"
+  auth:
+    type: bearer
+    token: "{{scimApiKey}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Delete a user
+
+  Deactivates the user by setting active to false. Returns 204 No Content.
+  The user record is retained but marked as inactive, and creating the same
+  user again reactivates that record.
+
+  If the user is an administrator, their portal access is removed as well.
+
+  An email notification will be sent to the user about the deactivation.
+
+  Requires SCIM API key authentication.
