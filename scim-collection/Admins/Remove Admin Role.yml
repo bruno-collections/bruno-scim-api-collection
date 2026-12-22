@@ -1,0 +1,51 @@
+info:
+  name: Remove Admin Role
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/scim/v2/Users/{{userId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+        "Operations": [
+          {
+            "op": "remove",
+            "path": "roles"
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{scimApiKey}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Remove administrator access from a user
+
+  Clears roles on the user in userId. Portal access is removed and the person
+  no longer appears under Settings > Admins.
+
+  A user who also has a license stays active and keeps it. Only the
+  administrator access is removed.
+
+  Replacing roles with a value that is not in your Admin Role Mapping, or
+  sending a PUT without the admin role, has the same effect.
+
+  Things to know:
+  - This only applies when an Admin Role Mapping is configured. With an empty
+    mapping, SCIM does not change administrator access.
+  - Returns 409 Conflict for the subscription owner and for the last remaining
+    administrator. Their access cannot be removed through SCIM.
+  - An admin-only account does not receive a license when the role is removed.
+
+  Requires SCIM API key authentication.
